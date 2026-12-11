@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% import "macros.html" as macros %}
+{% block content %}
+<div class="mb-7 flex flex-wrap items-center justify-between gap-6 rounded-2xl border border-slate-800 bg-slate-900 p-6 sm:p-8">
+  <div>
+    <p class="mb-2 text-xs font-bold uppercase tracking-widest text-blue-400">Кабинет агента</p>
+    <h1 class="text-3xl font-bold tracking-tight">Общий список задач</h1>
+    <p class="mt-2 text-sm text-slate-400">Вы видите все задачи. Получить следующую можно только из своих очередей.</p>
+  </div>
+  <form method="post" action="/agent/tasks/get">
+    <button type="submit" class="{{ macros::submit_class() }} px-7 py-3 text-base">Get task</button>
+  </form>
+</div>
+{{ macros::notice(message=notice) }}
+{{ macros::error(message=error) }}
+<div class="grid gap-5 md:grid-cols-2">
+  {% for task in tasks %}
+  <article class="overflow-hidden rounded-2xl border border-slate-800 border-l-2 bg-slate-900 {% if task.priority == 'high' %}border-l-red-500{% elif task.priority == 'medium' %}border-l-amber-400{% else %}border-l-emerald-500{% endif %} {% if task.done %}opacity-60{% endif %}">
+    {% if task.image_url %}<img class="h-52 w-full object-cover" src="{{ task.image_url }}" alt="Изображение к задаче {{ task.title }}">{% endif %}
+    <div class="flex min-h-56 flex-col p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide {% if task.priority == 'high' %}bg-red-500/10 text-red-300{% elif task.priority == 'medium' %}bg-amber-500/10 text-amber-300{% else %}bg-emerald-500/10 text-emerald-300{% endif %}">{{ task.priority }}</span>
+        <span class="rounded-full px-2.5 py-1 text-[11px] font-semibold {% if task.done %}bg-emerald-500/10 text-emerald-300{% elif task.assigned_agent_id %}bg-blue-500/10 text-blue-300{% else %}bg-slate-700/60 text-slate-400{% endif %}">{{ task.status }}</span>
+      </div>
+      <h2 class="mt-4 text-lg font-semibold break-words {% if task.done %}line-through{% endif %}">{{ task.title }}</h2>
+      {% if task.description %}<p class="mt-2 whitespace-pre-wrap break-words text-sm leading-6 text-slate-400">{{ task.description }}</p>{% endif %}
+      <div class="mt-auto flex items-center justify-between border-t border-slate-800 pt-4 text-xs">
+        <span class="text-slate-500">Задача #{{ task.id }}</span>
+        {% if task.can_complete %}
+        <form method="post" action="/agent/tasks/{{ task.id }}/complete">
+          <button type="submit" class="{{ macros::submit_class() }} px-3 py-1.5 text-xs">Завершить</button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+  </article>
+  {% else %}
+  <div class="rounded-2xl border border-dashed border-slate-700 p-10 text-center md:col-span-2">
+    <h2 class="font-semibold">Задач пока нет</h2>
+    <p class="mt-2 text-sm text-slate-500">Когда пользователи создадут задачи, они появятся здесь.</p>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% import "macros.html" as macros %}
+{% block content %}
+<section class="mx-auto max-w-3xl py-16 text-center sm:py-24">
+  <p class="mb-4 text-xs font-bold uppercase tracking-[0.2em] text-blue-400">Axum + PostgreSQL + Tailwind</p>
+  <h1 class="text-4xl font-bold tracking-tight sm:text-6xl">Задачи пользователей.<br><span class="text-blue-400">Работа агентов.</span></h1>
+  <p class="mx-auto mt-6 max-w-2xl text-base leading-7 text-slate-400">Автоматические теги распределяют задачи по очередям, а агенты получают следующую доступную задачу одной кнопкой.</p>
+  {% if agent %}
+    <div class="mt-8 flex flex-wrap justify-center gap-3">
+      <a class="{{ macros::submit_class() }}" href="/agent/tasks">Открыть кабинет агента</a>
+      {% if agent.role == "admin" %}<a class="rounded-lg border border-slate-700 px-5 py-2.5 text-sm font-semibold text-slate-200 hover:bg-slate-800" href="/agent/admin/queues">Управление Queue System</a>{% endif %}
+    </div>
+  {% elif user %}
+    <a class="mt-8 {{ macros::submit_class() }}" href="/tasks">Перейти к задачам</a>
+  {% else %}
+    <div class="mt-8 flex flex-wrap justify-center gap-3">
+      <a class="{{ macros::submit_class() }}" href="/register">Создать аккаунт</a>
+      <a class="rounded-lg border border-slate-700 px-5 py-2.5 text-sm font-semibold text-slate-200 hover:bg-slate-800" href="/login">Войти</a>
+    </div>
+    <a class="mt-7 inline-block text-sm text-blue-400 hover:text-blue-300" href="/agent/login">Вход для агентов →</a>
+  {% endif %}
+</section>
+{% endblock %}

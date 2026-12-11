@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% import "macros.html" as macros %}
+{% block content %}
+<div class="mx-auto max-w-xl rounded-2xl border border-slate-800 bg-slate-900 p-8 text-center">
+  <h1 class="text-2xl font-bold">Не удалось открыть раздел</h1>
+  {{ macros::error(message=error) }}
+  <a href="/agent/admin/queues" class="mt-5 inline-block text-blue-400 hover:text-blue-300">Вернуться к очередям</a>
+</div>
+{% endblock %}

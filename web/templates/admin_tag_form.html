@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% import "macros.html" as macros %}
+{% block content %}
+<div class="mb-8">
+  <a href="/agent/admin/tags" class="text-sm text-blue-400 hover:text-blue-300">← Все теги</a>
+  <h1 class="mt-4 text-3xl font-bold">{% if is_edit %}Редактирование тега{% else %}Новый тег{% endif %}</h1>
+  <p class="mt-2 text-sm text-slate-400">Выберите атрибуты и задайте значения. Между атрибутами действует условие «И».</p>
+</div>
+{{ macros::error(message=error) }}
+<form method="post" action="{% if is_edit %}/agent/admin/tags/{{ tag_id }}{% else %}/agent/admin/tags{% endif %}" class="space-y-6 rounded-2xl border border-slate-800 bg-slate-900 p-6 sm:p-8">
+  <label class="block text-sm font-medium">Название тега
+    <input type="text" name="name" value="{{ name }}" required maxlength="200" class="{{ macros::input_class() }}" placeholder="Например, test">
+  </label>
+  <fieldset>
+    <legend class="text-sm font-semibold">Атрибуты</legend>
+    <div class="mt-4 space-y-4">
+      <div class="rounded-xl border border-slate-800 p-5">
+        <label class="flex cursor-pointer items-center gap-3 text-sm font-medium">
+          <input type="checkbox" name="include_title" {% if attributes.title | default(value='') %}checked{% endif %} class="size-4 rounded border-slate-600 bg-slate-950 text-blue-600 focus:ring-blue-500">
+          title — точное совпадение названия
+        </label>
+        <input type="text" name="title_value" value="{{ attributes.title | default(value='') }}" class="{{ macros::input_class() }}" placeholder="Название задачи">
+      </div>
+      <div class="rounded-xl border border-slate-800 p-5">
+        <label class="flex cursor-pointer items-center gap-3 text-sm font-medium">
+          <input type="checkbox" name="include_description" {% if attributes.description | default(value='') %}checked{% endif %} class="size-4 rounded border-slate-600 bg-slate-950 text-blue-600 focus:ring-blue-500">
+          description — точное совпадение описания
+        </label>
+        <textarea name="description_value" rows="3" class="{{ macros::input_class() }}" placeholder="Например, test">{{ attributes.description | default(value='') }}</textarea>
+      </div>
+      <div class="rounded-xl border border-slate-800 p-5">
+        <label class="flex cursor-pointer items-center gap-3 text-sm font-medium">
+          <input type="checkbox" name="include_priority" {% if attributes.priority | default(value='') %}checked{% endif %} class="size-4 rounded border-slate-600 bg-slate-950 text-blue-600 focus:ring-blue-500">
+          priority — приоритет задачи
+        </label>
+        <select name="priority_value" class="{{ macros::input_class() }}">
+          <option value="low" {% if attributes.priority | default(value='') == 'low' %}selected{% endif %}>low</option>
+          <option value="medium" {% if attributes.priority | default(value='') == 'medium' %}selected{% endif %}>medium</option>
+          <option value="high" {% if attributes.priority | default(value='') == 'high' %}selected{% endif %}>high</option>
+        </select>
+      </div>
+    </div>
+  </fieldset>
+  <div class="flex gap-3">
+    <button type="submit" class="{{ macros::submit_class() }}">{% if is_edit %}Сохранить{% else %}Создать тег{% endif %}</button>
+    <a href="/agent/admin/tags" class="rounded-lg border border-slate-700 px-5 py-2.5 text-sm font-semibold text-slate-300 hover:bg-slate-800">Отмена</a>
+  </div>
+</form>
+{% endblock %}

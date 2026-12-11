@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% import "macros.html" as macros %}
+{% block content %}
+<div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <p class="mb-2 text-xs font-bold uppercase tracking-widest text-blue-400">Queue System</p>
+    <h1 class="text-3xl font-bold tracking-tight">Очереди</h1>
+    <p class="mt-2 text-sm text-slate-400">Теги определяют задачи очереди, агенты — кто может их получать.</p>
+  </div>
+  <a href="/agent/admin/queues/new" class="{{ macros::submit_class() }}">Создать очередь</a>
+</div>
+{{ macros::notice(message=notice) }}
+<div class="grid gap-5 lg:grid-cols-2">
+  {% for details in queues %}
+  <article class="rounded-2xl border border-slate-800 bg-slate-900 p-6 shadow-xl shadow-black/10">
+    <div class="flex items-start justify-between gap-4">
+      <div>
+        <h2 class="text-xl font-semibold">{{ details.queue.name }}</h2>
+        <p class="mt-1 text-xs text-slate-500">ID {{ details.queue.id }}</p>
+      </div>
+      <a href="/agent/admin/queues/{{ details.queue.id }}/edit" class="text-sm font-medium text-blue-400 hover:text-blue-300">Изменить</a>
+    </div>
+    <div class="mt-6">
+      <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500">Теги</h3>
+      <div class="mt-2 flex flex-wrap gap-2">
+        {% for tag in details.tags %}<span class="rounded-full bg-violet-500/10 px-3 py-1 text-xs font-medium text-violet-300">{{ tag.name }}</span>{% else %}<span class="text-sm text-slate-500">Нет тегов</span>{% endfor %}
+      </div>
+    </div>
+    <div class="mt-5">
+      <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500">Агенты</h3>
+      <div class="mt-2 flex flex-wrap gap-2">
+        {% for agent in details.agents %}<span class="rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-300">{{ agent.email }}</span>{% else %}<span class="text-sm text-slate-500">Нет агентов</span>{% endfor %}
+      </div>
+    </div>
+    <form method="post" action="/agent/admin/queues/{{ details.queue.id }}/delete" class="mt-6 border-t border-slate-800 pt-4" onsubmit="return confirm('Удалить очередь? Задачи и теги сохранятся.')">
+      <button type="submit" class="cursor-pointer text-sm text-red-400 hover:text-red-300">Удалить очередь</button>
+    </form>
+  </article>
+  {% else %}
+  <div class="rounded-2xl border border-dashed border-slate-700 p-10 text-center text-slate-400 lg:col-span-2">Очередей пока нет.</div>
+  {% endfor %}
+</div>
+{% endblock %}

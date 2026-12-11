@@ -1,0 +1,60 @@
+[package]
+name = "rust-task-queue"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.94"
+description = "Task Queue web application ported from Go to Rust"
+license = "MIT"
+
+[lib]
+name = "rust_task_queue"
+path = "src/lib.rs"
+
+[[bin]]
+name = "server"
+path = "src/bin/server.rs"
+
+[[bin]]
+name = "database"
+path = "src/bin/database.rs"
+
+[[bin]]
+name = "pdf-generator"
+path = "src/bin/pdf-generator.rs"
+
+[dependencies]
+anyhow = "1.0"
+axum = { version = "0.8", features = ["macros", "multipart"] }
+bcrypt = "0.19"
+chrono = { version = "0.4", features = ["serde"] }
+clap = { version = "4.5", features = ["derive"] }
+dotenvy = "0.15"
+futures-util = "0.3"
+genpdf = "0.2"
+hex = "0.4"
+image = { version = "0.25", default-features = false, features = ["gif", "jpeg", "png"] }
+jsonwebtoken = { version = "12", default-features = false, features = ["rust_crypto"] }
+lapin = "4.13"
+rand = "0.9"
+serde = { version = "1.0", features = ["derive"] }
+serde_html_form = "0.2"
+serde_json = "1.0"
+sha2 = "0.11"
+sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "tls-rustls", "postgres", "chrono", "migrate", "macros"] }
+tempfile = "3.23"
+tera = "1.20"
+thiserror = "2.0"
+tokio = { version = "1.48", features = ["full"] }
+tokio-util = "0.7"
+tower-cookies = { version = "0.11", features = ["signed"] }
+tower-http = { version = "0.7", features = ["catch-panic", "fs", "limit", "request-id"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+url = "2.5"
+uuid = { version = "1.18", features = ["v4"] }
+validator = { version = "0.21", features = ["derive"] }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true

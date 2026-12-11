@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% import "macros.html" as macros %}
+{% block content %}
+<div class="mb-7">
+  <h1 class="text-3xl font-bold tracking-tight">Мои задачи</h1>
+  <p class="mt-2 text-sm text-slate-400">Создайте задачу — свободный агент возьмёт её в работу через свою очередь.</p>
+</div>
+<div class="mb-8 rounded-2xl border border-slate-800 bg-slate-900 p-6 shadow-xl shadow-black/10 sm:p-8">
+  <h2 class="mb-6 text-lg font-semibold">Новая задача</h2>
+  <form method="post" action="/tasks" enctype="multipart/form-data">
+    <label class="mb-5 block text-sm font-medium">Название
+      <input type="text" name="title" placeholder="Что нужно сделать?" minlength="3" maxlength="300" required autofocus class="{{ macros::input_class() }}">
+    </label>
+    <label class="mb-5 block text-sm font-medium">Описание
+      <textarea name="description" rows="4" maxlength="5000" placeholder="Добавьте детали, критерии результата или ссылки" class="{{ macros::input_class() }} resize-y"></textarea>
+    </label>
+    <div class="mb-6 grid gap-5 sm:grid-cols-2">
+      <label class="block text-sm font-medium">Приоритет
+        <select name="priority" required class="{{ macros::input_class() }}">
+          <option value="low">Низкий</option>
+          <option value="medium" selected>Средний</option>
+          <option value="high">Высокий</option>
+        </select>
+      </label>
+      <label class="block text-sm font-medium">Изображение <span class="font-normal text-slate-500">(до 5 МБ)</span>
+        <input type="file" name="image" accept="image/jpeg,image/png,image/gif" class="mt-2 block w-full cursor-pointer rounded-lg border border-slate-700 bg-slate-950 text-xs text-slate-400 file:mr-4 file:border-0 file:bg-slate-800 file:px-4 file:py-3 file:font-semibold file:text-slate-200 hover:file:bg-slate-700">
+      </label>
+    </div>
+    <button type="submit" class="{{ macros::submit_class() }}">Создать задачу</button>
+  </form>
+</div>
+{{ macros::error(message=error) }}
+<div class="grid gap-5 md:grid-cols-2">
+  {% for task in tasks %}
+  <article class="overflow-hidden rounded-2xl border border-slate-800 border-l-2 bg-slate-900 {% if task.priority == 'high' %}border-l-red-500{% elif task.priority == 'medium' %}border-l-amber-400{% else %}border-l-emerald-500{% endif %} {% if task.done %}opacity-60{% endif %}">
+    {% if task.image_url %}<img class="h-52 w-full object-cover" src="{{ task.image_url }}" alt="Изображение к задаче {{ task.title }}">{% endif %}
+    <div class="flex min-h-56 flex-col p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide {% if task.priority == 'high' %}bg-red-500/10 text-red-300{% elif task.priority == 'medium' %}bg-amber-500/10 text-amber-300{% else %}bg-emerald-500/10 text-emerald-300{% endif %}">{{ task.priority }}</span>
+        <span class="rounded-full px-2.5 py-1 text-[11px] font-semibold {% if task.done %}bg-emerald-500/10 text-emerald-300{% elif task.assigned_agent_id %}bg-blue-500/10 text-blue-300{% else %}bg-slate-700/60 text-slate-400{% endif %}">{% if task.done %}Выполнена{% elif task.assigned_agent_id %}В работе{% else %}Ожидает агента{% endif %}</span>
+      </div>
+      <h2 class="mt-4 text-lg font-semibold break-words {% if task.done %}line-through{% endif %}">{{ task.title }}</h2>
+      {% if task.description %}<p class="mt-2 whitespace-pre-wrap break-words text-sm leading-6 text-slate-400">{{ task.description }}</p>{% endif %}
+      <div class="mt-auto flex items-center justify-between gap-3 border-t border-slate-800 pt-4 text-xs">
+        <span class="text-slate-500">#{{ task.id }}</span>
+        <div class="flex items-center gap-4">
+          {% if task.pdf_url %}<a href="{{ task.pdf_url }}" download class="font-semibold text-blue-400 hover:text-blue-300">Скачать PDF</a>{% endif %}
+          <form method="post" action="/tasks/{{ task.id }}/delete" onsubmit="return confirm('Удалить задачу?')">
+            <button type="submit" class="cursor-pointer text-slate-500 hover:text-red-400">Удалить</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </article>
+  {% else %}
+  <div class="rounded-2xl border border-dashed border-slate-700 p-10 text-center md:col-span-2">
+    <h2 class="font-semibold">Пока нет задач</h2>
+    <p class="mt-2 text-sm text-slate-500">Заполните форму выше, чтобы создать первую задачу.</p>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

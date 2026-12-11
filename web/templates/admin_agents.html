@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% import "macros.html" as macros %}
+{% block content %}
+<div class="mb-8">
+  <p class="mb-2 text-xs font-bold uppercase tracking-widest text-blue-400">Queue System</p>
+  <h1 class="text-3xl font-bold tracking-tight">Агенты</h1>
+  <p class="mt-2 text-sm text-slate-400">Создавайте агентов и управляйте ролями. Назначение в очереди выполняется в форме очереди.</p>
+</div>
+{{ macros::notice(message=notice) }}
+{{ macros::error(message=error) }}
+<div class="grid gap-6 lg:grid-cols-3">
+  <form method="post" action="/agent/admin/agents" class="h-fit rounded-2xl border border-slate-800 bg-slate-900 p-6 lg:sticky lg:top-6">
+    <h2 class="mb-5 text-lg font-semibold">Новый агент</h2>
+    <label class="mb-4 block text-sm font-medium">Email
+      <input type="email" name="email" value="{{ email | default(value='') }}" required class="{{ macros::input_class() }}">
+    </label>
+    <label class="mb-4 block text-sm font-medium">Пароль
+      <input type="password" name="password" minlength="8" required class="{{ macros::input_class() }}">
+    </label>
+    <label class="mb-5 block text-sm font-medium">Роль
+      <select name="role" class="{{ macros::input_class() }}">
+        <option value="agent">agent</option>
+        <option value="admin">admin</option>
+      </select>
+    </label>
+    <button type="submit" class="{{ macros::submit_class() }} w-full">Создать агента</button>
+  </form>
+  <div class="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900 lg:col-span-2">
+    {% for agent in agents %}
+    <div class="flex flex-wrap items-center gap-4 border-b border-slate-800 p-5 last:border-b-0">
+      <div class="min-w-48 flex-1">
+        <p class="font-medium">{{ agent.email }}</p>
+        <p class="mt-1 text-xs text-slate-500">ID {{ agent.id }}{% if agent.id == current_agent_id %} · текущий аккаунт{% endif %}</p>
+      </div>
+      <span class="rounded-full {% if agent.role == 'admin' %}bg-violet-500/10 text-violet-300{% else %}bg-emerald-500/10 text-emerald-300{% endif %} px-3 py-1 text-xs font-semibold">{{ agent.role }}</span>
+      {% if agent.id != current_agent_id %}
+      <form method="post" action="/agent/admin/agents/{{ agent.id }}/role" class="flex items-center gap-2">
+        <select name="role" class="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-200">
+          <option value="agent" {% if agent.role == 'agent' %}selected{% endif %}>agent</option>
+          <option value="admin" {% if agent.role == 'admin' %}selected{% endif %}>admin</option>
+        </select>
+        <button type="submit" class="cursor-pointer rounded-lg border border-slate-700 px-3 py-2 text-xs font-semibold text-slate-300 hover:bg-slate-800">Сохранить</button>
+      </form>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

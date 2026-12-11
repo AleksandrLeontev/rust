@@ -1,0 +1,7 @@
+.idea
+.vscode
+.env
+/target/
+/bin/
+/var/uploads/
+*.log

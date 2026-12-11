@@ -1,0 +1,100 @@
+x-app-config: &app-config
+  build:
+    context: .
+    dockerfile: Dockerfile
+  image: rust-task-queue:local
+  environment: &app-environment
+    APP_ENV: ${APP_ENV:-release}
+    LOG_LEVEL: ${LOG_LEVEL:-info}
+    PORT: 8080
+    UPLOAD_DIR: /app/var/uploads/tasks
+    PDF_DIR: /app/var/uploads/tasks
+    AMQP_URL: ${COMPOSE_AMQP_URL:-amqp://guest:guest@rabbitmq:5672/}
+    DB_HOST: postgres
+    DB_PORT: 5432
+    DB_USER: ${DB_USER:-postgres}
+    DB_PASSWORD: ${DB_PASSWORD:-postgres}
+    DB_NAME: ${DB_NAME:-rust}
+    DB_SSLMODE: disable
+    JWT_SECRET: ${JWT_SECRET:-dev-jwt-secret-change-me}
+    SESSION_SECRET: ${SESSION_SECRET:-dev-session-secret-change-me}
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+      POSTGRES_DB: ${DB_NAME:-rust}
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+
+  rabbitmq:
+    image: rabbitmq:4-management-alpine
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER:-guest}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:-guest}
+    ports:
+      - "${AMQP_PORT:-5672}:5672"
+      - "${RABBITMQ_MANAGEMENT_PORT:-15672}:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  db-setup:
+    <<: *app-config
+    command: ["database", "setup"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      disable: true
+
+  app:
+    <<: *app-config
+    restart: unless-stopped
+    depends_on:
+      db-setup:
+        condition: service_completed_successfully
+      rabbitmq:
+        condition: service_healthy
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    volumes:
+      - uploads:/app/var/uploads
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+
+  pdf-generator:
+    <<: *app-config
+    restart: unless-stopped
+    command: ["pdf-generator"]
+    depends_on:
+      db-setup:
+        condition: service_completed_successfully
+      rabbitmq:
+        condition: service_healthy
+    volumes:
+      - uploads:/app/var/uploads
+
+volumes:
+  postgres_data:
+  rabbitmq_data:
+  uploads:
